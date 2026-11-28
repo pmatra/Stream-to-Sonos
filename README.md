@@ -1,0 +1,32 @@
+# Stream to Sonos
+
+Stream Windows audio to a Sonos room from the notification area. The app sends
+a live MP3 stream over your local network. It can use a Windows playback device
+or a Windows recording input such as a virtual cable or interface loopback.
+
+## Install
+
+Download the Windows x64 installer from [Releases](https://github.com/pmatra/Stream-to-Sonos/releases).
+Run it and open **Stream to Sonos** from the Start menu. Windows lists the app
+under **Settings → Apps → Installed apps**.
+
+Right-click the waveform by the clock. Open **Sonos rooms**, select a room,
+choose the **Audio source**, and click **Cast to [room]**. Use **Refresh Sonos
+rooms** if the room list has changed. **Check for updates** opens the release
+page when a newer version is available.
+
+[Setup and troubleshooting](Setup.txt), including Ableton Live routing.
+
+## Build on Windows
+
+Use 64-bit Python 3.12 and NSIS 3 (with makensis on PATH).
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller==6.22.3
+.\build.ps1 -Python .\.venv\Scripts\python.exe
+```
+
+The installer and portable archive are written to the build output directory.
+Run `python stream_to_sonos.py` to launch directly from source after installing
+the runtime requirements.

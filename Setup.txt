@@ -1,0 +1,28 @@
+Stream to Sonos for 64-bit Windows
+
+1. Connect the PC and Sonos speakers to the same local network.
+2. Open Stream to Sonos using the Start menu or the portable executable.
+3. Right-click the waveform by the clock. Check the hidden icons arrow if
+   needed. Open Sonos rooms and choose where to play. The app remembers your
+   selection. Use Refresh Sonos rooms to rescan the network.
+4. Choose the Windows Audio source and click Cast to the selected room.
+   If Windows Firewall prompts, allow access on your trusted private network.
+
+For Ableton-only playback, route Live to a dedicated output. In Ableton Live,
+open Settings > Audio, select MME/DirectX, and set Audio Output Device to
+CABLE Input (VB-Audio Virtual Cable), if installed. In the tray, select the
+matching Playback entry. If you use ASIO, choose an interface or virtual cable
+loopback that is available as a Windows recording input.
+
+A shared playback device sends all audio routed to it. Sonos buffering adds
+a delay. For local monitoring, use an endpoint you can also hear locally.
+
+If a room is missing, use Refresh Sonos rooms or enter its main player's
+IPv4 address using the Sonos IP address option. Guest Wi-Fi isolation or a
+VPN can prevent discovery and streaming. You can cast to a room with bonded
+home theater or stereo speakers. If the room is grouped with other rooms,
+ungroup it in the Sonos app to cast to that room alone.
+
+Check for updates in the tray menu visits GitHub and opens the newer release
+when you choose to download it. Settings and logs are under
+%LOCALAPPDATA%\StreamToSonos.

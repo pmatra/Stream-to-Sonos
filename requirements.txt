@@ -1,0 +1,5 @@
+PyAudioWPatch
+lameenc
+soco
+pystray==0.19.5
+Pillow
