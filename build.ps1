@@ -1,6 +1,6 @@
 param(
     [string]$Python = 'python',
-    [string]$MakeNsis = 'makensis',
+    [string]$Iscc = 'ISCC',
     [string]$OutputDir = (Join-Path $PSScriptRoot 'dist')
 )
 
@@ -12,7 +12,7 @@ function Invoke-BuildStep {
 }
 
 $pythonCommand = (Get-Command $Python).Source
-$nsisCommand = (Get-Command $MakeNsis).Source
+$installerCompiler = (Get-Command $Iscc).Source
 $output = (New-Item -Path $OutputDir -ItemType Directory -Force).FullName
 Push-Location $PSScriptRoot
 try {
@@ -25,8 +25,8 @@ try {
         '--name','Stream to Sonos','--icon',(Join-Path $PSScriptRoot 'Stream to Sonos.ico'),
         '--version-file',(Join-Path $payload 'version-info.txt'),'--distpath',$payload,
         '--workpath',$build,'--specpath',$build,'--hidden-import','pystray._win32','stream_to_sonos.py')
-    Invoke-BuildStep $nsisCommand @('/V2', "/DVERSION=$version", "/DARTIFACTS=$payload",
-        "/DOUTPUT=$output", (Join-Path $PSScriptRoot 'installer.nsi'))
+    Invoke-BuildStep $installerCompiler @('--quiet-progress', "--define=AppVersion=$version",
+        "--define=Artifacts=$payload", "--output-dir=$output", (Join-Path $PSScriptRoot 'installer.iss'))
     Compress-Archive -LiteralPath (Join-Path $payload 'Stream to Sonos.exe'),
         (Join-Path $PSScriptRoot 'Setup.txt'),(Join-Path $payload 'Notices') `
         -DestinationPath (Join-Path $output "Stream-to-Sonos-Portable-$version-x64.zip") -Force

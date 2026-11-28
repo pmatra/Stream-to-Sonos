@@ -19,7 +19,7 @@ page when a newer version is available.
 
 ## Build on Windows
 
-Use 64-bit Python 3.12 and NSIS 3 (with makensis on PATH).
+Use 64-bit Python 3.12 and Inno Setup 7 (with ISCC on PATH).
 
 ```powershell
 py -3.12 -m venv .venv

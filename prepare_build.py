@@ -47,7 +47,7 @@ manifest += [
     "Python runtime: https://www.python.org/downloads/",
     "pystray source and license: https://github.com/moses-palmer/pystray/tree/v0.19.5",
     "LAME source: https://lame.sourceforge.io/",
-    "NSIS installer engine: https://nsis.sourceforge.io/License",
+    "Inno Setup installer engine: https://jrsoftware.org/inno-license.txt",
     "Run this application from the repository source to use compatible replacement Python libraries.",
 ]
 python_license = Path(sys.base_prefix) / "LICENSE.txt"
