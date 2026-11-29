@@ -32,7 +32,7 @@ Set up VB-CABLE for Ableton Live or another Windows DAW
 5. Play the project. In Stream to Sonos, choose Audio source > Playback:
    CABLE Input (VB-Audio Virtual Cable). Select a room and click Cast.
 
-Restart Stream to Sonos if the cable is missing from its menu. For silence, check the CABLE Output input meter
+Choose Refresh audio sources if the cable is missing from its menu. For silence, check the CABLE Output input meter
 under Windows Sound settings while the DAW plays.
 
 VB-Audio manual

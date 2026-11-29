@@ -1,5 +1,6 @@
 """Per-user Windows startup registration for the packaged tray app."""
 
+from pathlib import Path
 import winreg
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -37,6 +38,14 @@ def set_startup(executable, enabled):
 
 
 def initialize_startup(executable):
-    if read_value(PREFERENCE_KEY, PREFERENCE_NAME) is None:
+    preference = read_value(PREFERENCE_KEY, PREFERENCE_NAME)
+    command = read_value(RUN_KEY, RUN_NAME)
+    if preference is None:
         set_startup(executable, True)
-    return startup_enabled()
+        return True
+    if preference and isinstance(command, str) and command.startswith('"') and command.endswith('"'):
+        registered = Path(command[1:-1])
+        if not registered.is_file() and Path(executable).is_file():
+            set_startup(executable, True)
+            return True
+    return bool(command)

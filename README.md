@@ -39,7 +39,7 @@ page when a newer version is available.
 2. In **Audio source**, choose **Playback: CABLE Input (VB-Audio Virtual Cable)**.
 3. Select a room under **Sonos rooms**, then click **Cast to [room]**. If Windows Firewall prompts, allow access on your trusted private network. Sonos buffering adds a delay, so monitor locally when timing matters.
 
-If the cable is missing from the tray, restart Stream to Sonos after installing the driver. If Sonos is silent, check the **CABLE Output** input meter in Windows Sound settings while the DAW is playing. A moving meter confirms that the DAW is feeding the cable.
+If the cable is missing from the tray, choose **Refresh audio sources** after installing the driver. If Sonos is silent, check the **CABLE Output** input meter in Windows Sound settings while the DAW is playing. A moving meter confirms that the DAW is feeding the cable.
 
 ## Stream all audio from your Windows computer
 

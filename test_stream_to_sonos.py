@@ -1,4 +1,7 @@
+import queue
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -160,6 +163,54 @@ class StartupTests(unittest.TestCase):
         self.assertFalse(self.startup.initialize_startup(self.exe))
         self.startup.set_startup(self.exe, True)
         self.assertTrue(self.startup.startup_enabled())
+
+
+    def test_moved_executable_repairs_stale_registration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            old = Path(directory) / "old.exe"
+            current = Path(directory) / "new.exe"
+            current.touch()
+            self.startup.set_startup(old, True)
+            self.assertTrue(self.startup.initialize_startup(current))
+            self.assertEqual(self.startup.read_value(self.startup.RUN_KEY, self.startup.RUN_NAME), f'"{current}"')
+
+    def test_live_registration_for_another_copy_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            registered = Path(directory) / "installed.exe"
+            portable = Path(directory) / "portable.exe"
+            registered.touch()
+            portable.touch()
+            self.startup.set_startup(registered, True)
+            self.assertTrue(self.startup.initialize_startup(portable))
+            self.assertEqual(self.startup.read_value(self.startup.RUN_KEY, self.startup.RUN_NAME), f'"{registered}"')
+
+
+class TrayRecoveryTests(unittest.TestCase):
+    def test_failed_menu_action_does_not_block_later_events(self):
+        events = queue.SimpleQueue()
+        events.put(("help", None))
+        events.put(("scan_audio", None))
+        handler = Mock(side_effect=[FileNotFoundError("Setup.txt"), None])
+        with self.assertLogs(level="ERROR"):
+            app.dispatch_tray_events(events, handler)
+        self.assertTrue(events.empty())
+        handler.assert_called_with("scan_audio", None)
+
+    def test_audio_error_names_device_and_next_steps(self):
+        audio = Mock()
+        audio.open.side_effect = OSError(-9996, "Invalid device")
+        with self.assertRaisesRegex(RuntimeError, "CABLE Input.*Invalid device.*Refresh audio sources"):
+            app.open_audio_source(audio, {"name": "CABLE Input [Loopback]", "index": 1}, 8, 2, 48000, 960)
+
+    def test_audio_refresh_enumerates_again_and_closes_portaudio(self):
+        first, second = Mock(), Mock()
+        with patch("pyaudiowpatch.PyAudio", side_effect=[first, second]), patch.object(
+            app, "inputs", side_effect=[["Speakers"], ["Speakers", "CABLE Input"]]
+        ):
+            self.assertEqual(app.audio_devices(), ["Speakers"])
+            self.assertEqual(app.audio_devices(), ["Speakers", "CABLE Input"])
+        first.terminate.assert_called_once()
+        second.terminate.assert_called_once()
 
 
 if __name__ == "__main__":

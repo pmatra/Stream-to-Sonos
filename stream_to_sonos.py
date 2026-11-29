@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TITLE = "Stream to Sonos"
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 GITHUB_REPO = "pmatra/Stream-to-Sonos"
 SONOS_POLL_SECONDS = 2
 SONOS_GRACE_SECONDS = 10
@@ -191,6 +191,42 @@ def inputs(audio):
     return loopbacks + physical
 
 
+def audio_devices():
+    import pyaudiowpatch as pa
+
+    audio = pa.PyAudio()
+    try:
+        return inputs(audio)
+    finally:
+        audio.terminate()
+
+
+def open_audio_source(audio, device, sample_format, channels, rate, frames):
+    try:
+        return audio.open(format=sample_format, channels=channels, rate=rate, input=True,
+                          input_device_index=device["index"], frames_per_buffer=frames)
+    except OSError as exc:
+        name = device["name"].removesuffix(" [Loopback]")
+        raise RuntimeError(
+            f'Windows could not open "{name}" for capture ({exc}). '
+            "Check that Windows can use this device, then choose Refresh audio sources "
+            "and reselect it. For DAW playback through VB-CABLE, select MME/DirectX "
+            "and CABLE Input in your DAW and Playback: CABLE Input in the tray."
+        ) from exc
+
+
+def dispatch_tray_events(events, handler):
+    while True:
+        try:
+            action, data = events.get_nowait()
+        except queue.Empty:
+            return
+        try:
+            handler(action, data)
+        except Exception:
+            logging.exception("Tray action failed: %s", action)
+
+
 def capture(server, source, ready, errors):
     import array
     import lameenc
@@ -206,13 +242,15 @@ def capture(server, source, ready, errors):
             matches = [device for device in inputs(audio)
                        if (device["name"], bool(device["isLoopbackDevice"])) == source]
             if len(matches) != 1:
-                raise RuntimeError("Select the Windows audio source again from the tray menu.")
+                raise RuntimeError(
+                    f'Windows audio source "{source[0]}" is missing or ambiguous. '
+                    "Choose Refresh audio sources and select the current device."
+                )
             device = matches[0]
         channels = min(2, int(device["maxInputChannels"]))
         rate = int(device["defaultSampleRate"])
         frames = max(1, rate // 50)
-        stream = audio.open(format=pa.paInt16, channels=channels, rate=rate, input=True,
-                            input_device_index=device["index"], frames_per_buffer=frames)
+        stream = open_audio_source(audio, device, pa.paInt16, channels, rate, frames)
         encoder = lameenc.Encoder()
         encoder.set_in_sample_rate(rate)
         encoder.set_out_sample_rate(48000)
@@ -340,7 +378,6 @@ def run_tray(manual_ip):
     import tkinter as tk
     from tkinter import messagebox, simpledialog
 
-    import pyaudiowpatch as pa
     import pystray
     from pystray._util import win32
     from PIL import Image, ImageDraw
@@ -365,6 +402,8 @@ def run_tray(manual_ip):
     chosen_uid = settings.get("room_uid")
     rooms = []
     scanning = False
+    scanning_audio = False
+    devices = []
     checking_update = False
     scan_label = "Looking for rooms..."
     source = tuple(settings["source"]) if settings.get("source") else None
@@ -419,6 +458,7 @@ def run_tray(manual_ip):
     def on_event(action, data):
         nonlocal source, manual_ip, worker, stopped, exiting
         nonlocal rooms, chosen_uid, scanning, scan_label, checking_update, start_with_windows
+        nonlocal devices, scanning_audio
         if action == "start" and not active() and not exiting:
             room = selected_room()
             if room is None:
@@ -480,6 +520,18 @@ def run_tray(manual_ip):
                     webbrowser.open(url)
                 elif not url:
                     messagebox.showinfo(TITLE, f"Version {VERSION} is up to date.", parent=root)
+        elif action == "scan_audio" and not scanning_audio and not active():
+            scanning_audio = True
+            icon.update_menu()
+            background("audio_devices", audio_devices)
+        elif action == "audio_devices":
+            scanning_audio = False
+            result, error = data
+            if not error:
+                devices = result
+            icon.update_menu()
+            if error and not exiting:
+                messagebox.showerror(TITLE, f"Could not refresh audio sources. {error}", parent=root)
         elif action == "source" and not active():
             source = data
             save()
@@ -505,14 +557,18 @@ def run_tray(manual_ip):
             icon.update_menu()
         elif action == "help":
             base = Path(sys.executable if getattr(sys, "frozen", False) else __file__)
-            os.startfile(base.with_name("Setup.txt"))
+            guide = base.with_name("Setup.txt")
+            try:
+                os.startfile(guide)
+            except OSError:
+                logging.warning("Could not open the local setup guide", exc_info=True)
+                webbrowser.open(f"https://github.com/{GITHUB_REPO}/blob/main/Setup.txt")
         elif action == "exit":
             exiting = True
             stopped.set()
 
     def poll():
-        while not events.empty():
-            on_event(*events.get())
+        dispatch_tray_events(events, on_event)
         if exiting and not active():
             icon.stop()
             root.destroy()
@@ -524,22 +580,16 @@ def run_tray(manual_ip):
 
     item = pystray.MenuItem
     menu = pystray.Menu
-    audio = pa.PyAudio()
-    try:
-        devices = inputs(audio)
-    finally:
-        audio.terminate()
-
-    options = [item("Default Windows playback", action("source"),
-                    checked=lambda _: source is None, radio=True)]
-
     def source_item(device):
         key = (device["name"], bool(device["isLoopbackDevice"]))
         prefix = "Playback: " if key[1] else "Input: "
         return item(prefix + key[0].removesuffix(" [Loopback]"), action("source", key),
                     checked=lambda _: source == key, radio=True)
 
-    options.extend(source_item(device) for device in devices)
+    def source_menu():
+        yield item("Default Windows playback", action("source"),
+                   checked=lambda _: source is None, radio=True)
+        yield from (source_item(device) for device in devices)
     def room_menu():
         names = [room[1].casefold() for room in rooms]
         for uid, name, address in rooms:
@@ -568,7 +618,9 @@ def run_tray(manual_ip):
         menu.SEPARATOR,
         item("Sonos rooms", menu(room_menu), enabled=lambda _: not active()),
         item("Refresh Sonos rooms", action("scan"), enabled=lambda _: not scanning),
-        item("Audio source", menu(*options), enabled=lambda _: not active()),
+        item("Audio source", menu(source_menu), enabled=lambda _: not active()),
+        item(lambda _: "Refreshing audio sources..." if scanning_audio else "Refresh audio sources",
+             action("scan_audio"), enabled=lambda _: not active() and not scanning_audio),
         item("Sonos IP address...", action("ip"), enabled=lambda _: not active()),
         item("Start with Windows", action("startup"), checked=lambda _: start_with_windows,
              visible=lambda _: packaged),
@@ -584,6 +636,7 @@ def run_tray(manual_ip):
             tray.visible = True
             logging.info("Tray icon ready")
             events.put(("scan", None))
+            events.put(("scan_audio", None))
         except Exception as exc:
             logging.exception("Could not show the Windows tray icon")
             events.put(("tray_error", str(exc)))
