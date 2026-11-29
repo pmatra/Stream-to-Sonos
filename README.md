@@ -40,6 +40,14 @@ page when a newer version is available.
 
 If the cable is missing from the tray, restart Stream to Sonos after installing the driver. If Sonos is silent, check the **CABLE Output** input meter in Windows Sound settings while the DAW is playing. A moving meter confirms that the DAW is feeding the cable.
 
+## Stream all audio from your Windows computer
+
+1. In **Windows Settings → System → Sound → Output**, select your usual speakers or headphones. Apps that have their own output setting should use **Default** or the same device.
+2. Right-click the Stream to Sonos tray icon and choose **Audio source → Default Windows playback**. To select a specific device instead, choose its **Playback** entry.
+3. Select a Sonos room and click **Cast to [room]**. Play audio in a browser or another app to check the connection.
+
+This captures the mix on the selected device, including media, system sounds, and notifications routed to it. Audio routed to a different device stays on that device. VB-CABLE is optional for this setup.
+
 [Full setup and troubleshooting guide](Setup.txt)
 
 ## Build on Windows

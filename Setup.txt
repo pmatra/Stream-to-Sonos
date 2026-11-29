@@ -36,8 +36,19 @@ under Windows Sound settings while the DAW plays.
 VB-Audio manual
 https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf
 
-A shared playback device sends all audio routed to it. Sonos buffering adds
-a delay. For local monitoring, use an endpoint you can also hear locally.
+Stream all audio from your Windows computer
+
+1. In Windows Settings > System > Sound > Output, select your usual
+   speakers or headphones. Set any app with its own output setting to
+   Default or to that same device.
+2. Right-click the Stream to Sonos tray icon and choose Audio source >
+   Default Windows playback. To select a specific device, choose its
+   Playback entry instead.
+3. Select a Sonos room, click Cast, and play audio in a browser or app.
+
+This captures media, system sounds, and notifications routed to that device.
+Audio on other output devices stays on those devices. VB-CABLE is optional
+here. Sonos buffering adds delay, so use local playback for live monitoring.
 
 If a room is missing, use Refresh Sonos rooms or enter its main player's
 IPv4 address using the Sonos IP address option. Guest Wi-Fi isolation or a
