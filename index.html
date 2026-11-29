@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Route Ableton Live and other Windows DAWs to Sonos over your local network with Stream2Sonos and VB-CABLE.">
+<title>Stream2Sonos — From DAW to Sonos</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body id="top">
+<header class="wrap top">
+<a class="brand" href="#top"><span aria-hidden="true">∿</span> Stream2Sonos</a>
+<nav aria-label="Main navigation"><a href="#routing">Routing</a><a href="#setup">Setup</a><a href="https://github.com/pmatra/Stream-to-Sonos">GitHub</a></nav>
+</header>
+<main>
+<section class="hero wrap" aria-labelledby="headline">
+<div class="intro">
+<p class="label">LOCAL AUDIO STREAMING / WINDOWS</p>
+<h1 id="headline">From DAW<br>to <em>Sonos.</em></h1>
+<p class="lede">Stream to Sonos is a Windows tray app built to play Ableton Live sessions on Sonos. Use VB-CABLE to send audio from Live or another Windows DAW, or cast directly from a Windows playback device.</p>
+<div class="actions"><a class="button primary" href="#setup">Get started</a><a class="button" href="https://github.com/pmatra/Stream-to-Sonos">View on GitHub</a></div>
+</div>
+<div class="scope" aria-hidden="true"><canvas id="wave"></canvas><span class="scope-label">∿ &nbsp; WAVEFORM</span></div>
+</section>
+<section class="wrap routing" id="routing">
+<p class="label">SIGNAL PATH</p>
+<h2>How audio gets to Sonos</h2>
+<p class="section-copy">Ableton sends its stereo mix to VB-CABLE. Stream to Sonos captures the cable’s playback device and sends a live MP3 stream to your chosen Sonos room over the local network.</p>
+<ol class="flow">
+<li><strong>Ableton Live</strong><small>Main / Master Out</small></li>
+<li><strong>VB-CABLE</strong><small>CABLE Input playback device</small></li>
+<li><strong>Stream2Sonos</strong><small>Live MP3 stream</small></li>
+<li><strong>Sonos</strong><small>Playback on your network</small></li>
+</ol>
+</section>
+<section class="wrap setup" id="setup">
+<div><p class="label">QUICK START</p><h2>Set up Ableton Live</h2><p class="section-copy">You’ll need a 64-bit Windows PC and a Sonos room on the same local network.</p></div>
+<ol class="steps">
+<li><h3>Install Stream to Sonos</h3><p>Download and run the Windows x64 installer. Open <strong>Stream to Sonos</strong> from the Start menu. Look for the waveform icon by the clock. Right-click it to change the <strong>Start with Windows</strong> setting.</p><a href="https://github.com/pmatra/Stream-to-Sonos/releases">Download the Windows installer</a></li>
+<li><h3>Install VB-CABLE</h3><p>Extract the Windows driver ZIP. Right-click <code>VBCABLE_Setup_x64.exe</code>, choose <strong>Run as administrator</strong>, finish setup, and restart Windows. Under <strong>Settings → System → Sound</strong>, confirm that <strong>CABLE Input</strong> appears under Output and <strong>CABLE Output</strong> under Input. Keep your usual speakers or headphones as the Windows default to cast only your DAW.</p><div class="links"><a href="https://vb-audio.com/Cable/">Download VB-CABLE</a><a href="https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf">VB-Audio installation manual</a></div></li>
+<li><h3>Route Ableton Live into the cable</h3><p>In Live, open <strong>Settings → Audio</strong> (called <strong>Preferences → Audio</strong> in some versions). Choose <strong>MME/DirectX</strong> as the driver type and <strong>CABLE Input (VB-Audio Virtual Cable)</strong> as the output device. Set the Main or Master track to <strong>Ext. Out 1/2</strong>, then start playback.</p><a href="https://help.ableton.com/hc/en-us/articles/209071469-Optimizing-Windows-for-Audio">Ableton’s Windows audio guide</a></li>
+<li><h3>Cast to a Sonos room</h3><p>Right-click the waveform icon by the clock. In <strong>Audio source</strong>, choose <strong>Playback: CABLE Input (VB-Audio Virtual Cable)</strong>. Select a room under <strong>Sonos rooms</strong>, then click <strong>Cast to [room]</strong>. If Windows Firewall prompts, allow access on your trusted private network. Sonos buffering adds a delay, so monitor locally when timing matters.</p></li>
+</ol>
+</section>
+<section class="wrap help" aria-labelledby="help-title">
+<h2 id="help-title">More ways to cast</h2>
+<details><summary>Cast from another Windows DAW</summary><p>Choose MME/DirectX, MME, or DirectSound, depending on the available drivers. Select CABLE Input and route the master bus to the first stereo pair. Choose the CABLE Input playback source in the tray and cast to a room.</p></details>
+<details><summary>Cast all Windows audio</summary><p>Set Windows Sound output to your usual speakers or headphones. In the tray, choose <strong>Audio source → Default Windows playback</strong>, or select the device’s <strong>Playback</strong> entry. Select a room and cast. Audio and notifications sent to that device are included. VB-CABLE is optional for this setup.</p></details>
+<details><summary>Cast to a Sonos group</summary><p>Group the rooms in the Sonos app. In the tray menu, choose <strong>Refresh Sonos rooms</strong>, then select the group under <strong>Sonos rooms</strong>. Selecting a member room also casts to its current group.</p></details>
+</section>
+<section class="wrap help" aria-labelledby="troubleshooting">
+<h2 id="troubleshooting">Troubleshooting</h2>
+<details><summary>Sonos plays silence or the cable is missing</summary><p>Check the <strong>CABLE Output</strong> input meter in Windows Sound settings while Live plays. A moving meter confirms that Live is feeding the cable. If the cable is missing from the tray, restart Stream to Sonos after installing the driver.</p></details>
+<details><summary>My Sonos room is missing</summary><p>Check that the PC and speaker share a local network, then choose <strong>Refresh Sonos rooms</strong> in the tray menu.</p></details>
+<p><a href="https://github.com/pmatra/Stream-to-Sonos/blob/main/Setup.txt">Full setup and troubleshooting guide</a></p>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><span aria-hidden="true">∿</span> Stream2Sonos</a><div class="links"><a href="https://github.com/pmatra/Stream-to-Sonos#readme">GitHub README</a><a href="https://github.com/pmatra/Stream-to-Sonos/issues">Report an issue</a></div></footer>
+</body>
+</html>
