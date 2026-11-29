@@ -12,8 +12,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TITLE = "Stream to Sonos"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 GITHUB_REPO = "pmatra/Stream-to-Sonos"
+SONOS_POLL_SECONDS = 2
+SONOS_GRACE_SECONDS = 10
 DATA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "StreamToSonos"
 
 
@@ -26,8 +28,12 @@ class AudioServer(ThreadingHTTPServer):
         self.path = f"/{uuid.uuid4().hex}/stream.mp3"
         self.listeners = set()
         self.lock = threading.Lock()
-        self.connected = threading.Event()
+        self.last_write = None
         super().__init__((host, 0), StreamHandler)
+
+    def stream_activity(self):
+        with self.lock:
+            return self.last_write, bool(self.listeners)
 
     def publish(self, data):
         with self.lock:
@@ -73,7 +79,8 @@ class StreamHandler(BaseHTTPRequestHandler):
                 except queue.Empty:
                     continue
                 self.wfile.write(data)
-                self.server.connected.set()
+                with self.server.lock:
+                    self.server.last_write = time.monotonic()
         except OSError:
             pass
         finally:
@@ -113,9 +120,11 @@ def find_player(room_uid, room_name, address):
     if not player.is_visible:
         raise RuntimeError("Enter the address of the main player in the room.")
     group = player.group
-    if any(member.is_visible and member.ip_address != player.ip_address for member in group.members):
-        raise RuntimeError(f"{name} is grouped with other rooms. Ungroup it in Sonos to cast to that room alone.")
-    return group.coordinator, name
+    other_rooms = sorted(
+        (member.player_name for member in group.members if member.is_visible and member != player),
+        key=str.casefold,
+    )
+    return group.coordinator, " + ".join([name, *other_rooms])
 
 
 def latest_update():
@@ -212,6 +221,45 @@ def capture(server, source, ready, errors):
             audio.terminate()
 
 
+def monitor_cast(server, transport, stream_uris, room_name, status):
+    deadline = time.monotonic() + 12
+    healthy_at = None
+    while not server.stopped.is_set():
+        last_write, listening = server.stream_activity()
+        now = time.monotonic()
+        if healthy_at is None and now >= deadline:
+            raise RuntimeError("Sonos did not start playing the stream. Check Windows Firewall and the local network.")
+        if healthy_at is not None and now - last_write >= SONOS_GRACE_SECONDS:
+            return "Sonos stopped receiving audio", True
+
+        if listening and last_write is not None:
+            try:
+                args = [("InstanceID", 0)]
+                media = transport.GetMediaInfo(args, timeout=2)
+                state = transport.GetTransportInfo(args, timeout=2)["CurrentTransportState"]
+            except Exception:
+                if healthy_at is not None and now - healthy_at >= SONOS_GRACE_SECONDS:
+                    logging.exception("Lost contact with Sonos")
+                    return "Sonos connection lost", False
+            else:
+                if server.stopped.is_set():
+                    break
+                if media["CurrentURI"] not in stream_uris:
+                    if healthy_at is not None:
+                        return "Playback changed on Sonos", False
+                elif state == "PLAYING":
+                    if healthy_at is None:
+                        status(f"Casting to {room_name}", True)
+                    healthy_at = time.monotonic()
+                elif healthy_at is not None and state != "TRANSITIONING":
+                    return "Playback ended on Sonos", False
+
+        if healthy_at is not None and now - healthy_at >= SONOS_GRACE_SECONDS:
+            return "Sonos playback stopped responding", True
+        server.stopped.wait(SONOS_POLL_SECONDS)
+    return None, True
+
+
 def cast(stopped, source, room, status):
     player, room_name = find_player(*room)
     if stopped.is_set():
@@ -229,6 +277,7 @@ def cast(stopped, source, room, status):
         uri = f"http://{host}:{server.server_port}{server.path}"
         radio_uri = f"x-rincon-mp3radio:{uri[5:]}"
         attempted = False
+        stop_player = True
         try:
             if not ready.wait(8):
                 raise RuntimeError("Windows audio capture did not start.")
@@ -238,21 +287,17 @@ def cast(stopped, source, room, status):
                 return
             attempted = True
             player.play_uri(uri, title=TITLE, force_radio=True, timeout=5)
-            deadline = time.monotonic() + 12
-            while not stopped.is_set() and not server.connected.wait(0.2):
-                if time.monotonic() >= deadline:
-                    raise RuntimeError("Sonos could not open the stream. Check Windows Firewall and the local network.")
-            if not stopped.is_set():
-                status(f"Casting to {room_name}", True)
-                while not stopped.wait(0.5):
-                    pass
+            ended, stop_player = monitor_cast(
+                server, player.avTransport, (uri, radio_uri), room_name, status,
+            )
             if errors:
                 raise errors[0]
+            return ended
         finally:
             stopped.set()
             server.shutdown()
             audio.join(timeout=3)
-            if attempted:
+            if attempted and stop_player:
                 try:
                     current = player.avTransport.GetMediaInfo([("InstanceID", 0)], timeout=3)
                     if current.get("CurrentURI") in (uri, radio_uri):
@@ -314,8 +359,8 @@ def run_tray(manual_ip):
 
     def work(stop, chosen, room):
         try:
-            cast(stop, chosen, room, lambda *args: events.put(("status", args)))
-            events.put(("finished", None))
+            reason = cast(stop, chosen, room, lambda *args: events.put(("status", args)))
+            events.put(("finished", reason))
         except Exception as exc:
             logging.exception("Casting failed")
             events.put(("error", str(exc)))
@@ -353,7 +398,7 @@ def run_tray(manual_ip):
             update(*data)
         elif action == "finished":
             worker.join()
-            update("Ready")
+            update(data or "Ready", notify=bool(data) and not exiting)
         elif action == "tray_error":
             messagebox.showerror(TITLE, data, parent=root)
             exiting = True

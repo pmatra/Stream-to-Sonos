@@ -6,6 +6,8 @@ Stream to Sonos for 64-bit Windows
    needed. Open Sonos rooms and choose where to play. The app remembers your
    selection. Use Refresh Sonos rooms to rescan the network.
 4. Choose the Windows Audio source and click Cast to the selected room.
+   If the room is already grouped in Sonos, the whole group plays. To cast
+   to several rooms, group them in the Sonos app and select any member.
    If Windows Firewall prompts, allow access on your trusted private network.
 
 For Ableton-only playback, route Live to a dedicated output. In Ableton Live,
@@ -19,9 +21,9 @@ a delay. For local monitoring, use an endpoint you can also hear locally.
 
 If a room is missing, use Refresh Sonos rooms or enter its main player's
 IPv4 address using the Sonos IP address option. Guest Wi-Fi isolation or a
-VPN can prevent discovery and streaming. You can cast to a room with bonded
-home theater or stereo speakers. If the room is grouped with other rooms,
-ungroup it in the Sonos app to cast to that room alone.
+VPN can prevent discovery and streaming. If Sonos stops playback or the
+connection drops, the tray ends the cast and shows the reason. Start a new
+cast after reconnecting.
 
 Check for updates in the tray menu visits GitHub and opens the newer release
 when you choose to download it. Settings and logs are under

@@ -12,7 +12,9 @@ under **Settings → Apps → Installed apps**.
 
 Right-click the waveform by the clock. Open **Sonos rooms**, select a room,
 choose the **Audio source**, and click **Cast to [room]**. Use **Refresh Sonos
-rooms** if the room list has changed. **Check for updates** opens the release
+rooms** if the room list has changed. To cast to a Sonos group, select any
+room in that group. Manage group membership in the Sonos app. The tray
+ends the cast if Sonos stops or the stream loses its connection. **Check for updates** opens the release
 page when a newer version is available.
 
 [Setup and troubleshooting](Setup.txt), including Ableton Live routing.
