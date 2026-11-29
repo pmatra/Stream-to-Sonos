@@ -30,13 +30,12 @@ page when a newer version is available.
 ### Route the DAW
 
 - **Ableton Live** — Open **Settings → Audio** (called **Preferences → Audio** in some versions). Choose **MME/DirectX** as the driver type and **CABLE Input (VB-Audio Virtual Cable)** as the audio output device. Route the Main/Master track to **Ext. Out 1/2** and start playback. [Ableton audio setup](https://help.ableton.com/hc/en-us/articles/209071469-Optimizing-Windows-for-Audio)
-- **Other DAWs** — Open the DAW's audio device settings. Select a Windows playback driver that exposes **CABLE Input**, such as **WASAPI Shared**, **DirectSound**, or **MME**, depending on the DAW. Set **CABLE Input** as the output device and route the master bus to its first stereo pair.
-- **Keeping ASIO** — If you need your interface's ASIO driver for recording or monitoring, use an interface or routing tool that exposes a loopback as a Windows recording input. Select that input in Stream to Sonos.
+- **Other DAWs** — Open the DAW's audio device settings. Select **MME/DirectX**, or **MME** or **DirectSound** if your DAW lists them separately. Set **CABLE Input** as the output device and route the master bus to its first stereo pair.
 
 ### Start casting
 
 1. Put the PC and Sonos on the same local network. Open Stream to Sonos and right-click its waveform icon by the clock.
-2. In **Audio source**, choose **Playback: CABLE Input (VB-Audio Virtual Cable)**. The corresponding **Input: CABLE Output (VB-Audio Virtual Cable)** also works. Choose one endpoint.
+2. In **Audio source**, choose **Playback: CABLE Input (VB-Audio Virtual Cable)**.
 3. Select a room under **Sonos rooms**, then click **Cast to [room]**. If Windows Firewall prompts, allow access on your trusted private network. Sonos buffering adds a delay, so monitor locally when timing matters.
 
 If the cable is missing from the tray, restart Stream to Sonos after installing the driver. If Sonos is silent, check the **CABLE Output** input meter in Windows Sound settings while the DAW is playing. A moving meter confirms that the DAW is feeding the cable.

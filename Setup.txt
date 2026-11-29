@@ -24,16 +24,13 @@ Set up VB-CABLE for Ableton Live or another Windows DAW
 4. In Ableton Live, go to Settings > Audio (Preferences > Audio in some
    versions). Select MME/DirectX and set Audio Output Device to CABLE Input
    (VB-Audio Virtual Cable). Route the Main/Master track to Ext. Out 1/2.
-   In another DAW, use a Windows driver that lists CABLE Input, such as
-   WASAPI Shared, DirectSound, or MME. Select CABLE Input as the output
-   device and send the master bus to its first stereo pair.
+   In another DAW, select MME/DirectX, or MME or DirectSound if the DAW
+   lists them separately. Set the output device to CABLE Input and send
+   the master bus to its first stereo pair.
 5. Play the project. In Stream to Sonos, choose Audio source > Playback:
-   CABLE Input (VB-Audio Virtual Cable). The corresponding Input: CABLE
-   Output also works. Choose one endpoint. Select a room and click Cast.
+   CABLE Input (VB-Audio Virtual Cable). Select a room and click Cast.
 
-If you keep ASIO, select a Windows recording input exposed by your audio
-interface or routing tool as a loopback. Restart Stream to Sonos if the cable
-is missing from its menu. For silence, check the CABLE Output input meter
+Restart Stream to Sonos if the cable is missing from its menu. For silence, check the CABLE Output input meter
 under Windows Sound settings while the DAW plays.
 
 VB-Audio manual
