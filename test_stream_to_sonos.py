@@ -82,5 +82,53 @@ class SonosGroupTests(unittest.TestCase):
         self.assertFalse(bonded.method_calls)
 
 
+class StartupTests(unittest.TestCase):
+    def setUp(self):
+        import startup
+        self.startup = startup
+        self.registry = Mock()
+        self.values = {}
+        self.registry.OpenKey.side_effect = lambda _, path: self.registry_key(path)
+        self.registry.CreateKeyEx.side_effect = lambda _, path, *args: self.registry_key(path)
+        self.registry.QueryValueEx.side_effect = self.query
+        self.registry.SetValueEx.side_effect = lambda path, name, _, kind, value: self.values.update({(path, name): (value, kind)})
+        self.registry.DeleteValue.side_effect = self.delete
+        fake_registry = patch.object(startup, "winreg", self.registry)
+        fake_registry.start()
+        self.addCleanup(fake_registry.stop)
+        self.exe = r"C:\Program Files\Stream to Sonos\Stream to Sonos.exe"
+
+    def registry_key(self, path):
+        context = Mock()
+        context.__enter__ = Mock(return_value=path)
+        context.__exit__ = Mock()
+        return context
+
+    def query(self, path, name):
+        try:
+            return self.values[path, name]
+        except KeyError:
+            raise FileNotFoundError from None
+
+    def delete(self, path, name):
+        self.query(path, name)
+        del self.values[path, name]
+
+    def test_first_launch_registers_quoted_command(self):
+        self.assertTrue(self.startup.initialize_startup(self.exe))
+        command = self.startup.read_value(self.startup.RUN_KEY, self.startup.RUN_NAME)
+        self.assertEqual(command, f'"{self.exe}"')
+        self.registry.SetValueEx.reset_mock()
+        self.assertTrue(self.startup.initialize_startup(self.exe))
+        self.registry.SetValueEx.assert_not_called()
+
+    def test_opt_out_survives_next_launch_and_can_be_reenabled(self):
+        self.startup.initialize_startup(self.exe)
+        self.startup.set_startup(self.exe, False)
+        self.assertFalse(self.startup.initialize_startup(self.exe))
+        self.startup.set_startup(self.exe, True)
+        self.assertTrue(self.startup.startup_enabled())
+
+
 if __name__ == "__main__":
     unittest.main()

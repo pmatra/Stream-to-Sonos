@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TITLE = "Stream to Sonos"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 GITHUB_REPO = "pmatra/Stream-to-Sonos"
 SONOS_POLL_SECONDS = 2
 SONOS_GRACE_SECONDS = 10
@@ -319,6 +319,15 @@ def run_tray(manual_ip):
 
     root = tk.Tk()
     root.withdraw()
+    packaged = getattr(sys, "frozen", False)
+    start_with_windows = False
+    if packaged:
+        from startup import initialize_startup, set_startup, startup_enabled
+
+        try:
+            start_with_windows = initialize_startup(sys.executable)
+        except (OSError, ValueError):
+            logging.exception("Windows startup registration failed")
     settings_file = DATA / "settings.json"
     try:
         settings = json.loads(settings_file.read_text(encoding="utf-8"))
@@ -381,7 +390,7 @@ def run_tray(manual_ip):
 
     def on_event(action, data):
         nonlocal source, manual_ip, worker, stopped, exiting
-        nonlocal rooms, chosen_uid, scanning, scan_label, checking_update
+        nonlocal rooms, chosen_uid, scanning, scan_label, checking_update, start_with_windows
         if action == "start" and not active() and not exiting:
             room = selected_room()
             if room is None:
@@ -457,6 +466,15 @@ def run_tray(manual_ip):
                     icon.update_menu()
                 except ValueError:
                     messagebox.showerror(TITLE, "Enter a valid IPv4 address.", parent=root)
+        elif action == "startup" and packaged:
+            try:
+                enabled = not startup_enabled()
+                set_startup(sys.executable, enabled)
+                start_with_windows = enabled
+            except (OSError, ValueError) as exc:
+                logging.exception("Could not change Windows startup")
+                messagebox.showerror(TITLE, f"Could not change Windows startup. {exc}", parent=root)
+            icon.update_menu()
         elif action == "help":
             base = Path(sys.executable if getattr(sys, "frozen", False) else __file__)
             os.startfile(base.with_name("Setup.txt"))
@@ -524,6 +542,8 @@ def run_tray(manual_ip):
         item("Refresh Sonos rooms", action("scan"), enabled=lambda _: not scanning),
         item("Audio source", menu(*options), enabled=lambda _: not active()),
         item("Sonos IP address...", action("ip"), enabled=lambda _: not active()),
+        item("Start with Windows", action("startup"), checked=lambda _: start_with_windows,
+             visible=lambda _: packaged),
         item("Setup guide", action("help")),
         menu.SEPARATOR,
         item(f"Version {VERSION}", lambda: None, enabled=False),

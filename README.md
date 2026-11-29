@@ -8,7 +8,9 @@ or a Windows recording input such as a virtual cable or interface loopback.
 
 Download the Windows x64 installer from [Releases](https://github.com/pmatra/Stream-to-Sonos/releases).
 Run it and open **Stream to Sonos** from the Start menu. Windows lists the app
-under **Settings → Apps → Installed apps**.
+under **Settings → Apps → Installed apps**. Stream to Sonos starts at
+Windows sign-in. To change this, right-click the tray icon and toggle
+**Start with Windows**. The tray opens at sign-in with casting idle.
 
 Right-click the waveform by the clock. Open **Sonos rooms**, select a room,
 choose the **Audio source**, and click **Cast to [room]**. Use **Refresh Sonos
