@@ -14,8 +14,9 @@ Windows sign-in. To change this, right-click the tray icon and toggle
 
 Right-click the waveform by the clock. Open **Sonos rooms**, select a room,
 choose the **Audio source**, and click **Cast to [room]**. Use **Refresh Sonos
-rooms** if the room list has changed. To cast to a Sonos group, select any
-room in that group. Manage group membership in the Sonos app. The tray
+rooms** if the room list has changed. Group rooms in the Sonos app, then choose **Refresh Sonos rooms** in the
+tray. Under **Sonos rooms**, select the **Group** entry listing the member
+rooms. Selecting a member room also casts to its current group. The tray
 ends the cast if Sonos stops or the stream loses its connection. **Check for updates** opens the release
 page when a newer version is available.
 

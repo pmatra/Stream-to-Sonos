@@ -82,6 +82,38 @@ class SonosGroupTests(unittest.TestCase):
         self.assertFalse(bonded.method_calls)
 
 
+class GroupDiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.one = Mock(uid="ONE", player_name="Living Room", ip_address="192.0.2.1", is_visible=True)
+        self.two = Mock(uid="TWO", player_name="Kitchen", ip_address="192.0.2.2", is_visible=True)
+        self.bonded = Mock(uid="BONDED", is_visible=False)
+        self.room_one = SimpleNamespace(members={self.one}, coordinator=self.one)
+        self.room_two = SimpleNamespace(members={self.two}, coordinator=self.two)
+        self.group = SimpleNamespace(members={self.one, self.two, self.bonded}, coordinator=self.two)
+
+    def test_refresh_reads_new_group_and_removes_it_after_ungroup(self):
+        with patch("soco.discover", return_value=[self.one, self.two]):
+            self.one.all_groups = [self.room_one, self.room_two]
+            self.assertEqual(len(app.discover_rooms()), 2)
+            self.one.all_groups = [self.group]
+            destinations = app.discover_rooms()
+            self.assertEqual(len(destinations), 3)
+            self.assertIn(("group:ONE+TWO", "Group: Kitchen + Living Room", "192.0.2.2"), destinations)
+            self.one.all_groups = [self.room_one, self.room_two]
+            self.assertEqual(len(app.discover_rooms()), 2)
+        self.assertEqual(self.one.zone_group_state.clear_cache.call_count, 3)
+
+    def test_saved_group_follows_coordinator_but_rejects_changed_membership(self):
+        with patch("soco.discover", return_value=[self.one, self.two]), patch("soco.SoCo") as receiver:
+            self.one.all_groups = [self.group]
+            player, name = app.find_player("group:ONE+TWO", "Group: Kitchen + Living Room", "192.0.2.1")
+            receiver.assert_called_once_with("192.0.2.2")
+            self.assertEqual((player, name), (receiver.return_value, "Kitchen + Living Room"))
+            self.one.all_groups = [self.room_one, self.room_two]
+            with self.assertRaisesRegex(RuntimeError, "group has changed"):
+                app.find_player("group:ONE+TWO", "Group: Kitchen + Living Room", "192.0.2.1")
+
+
 class StartupTests(unittest.TestCase):
     def setUp(self):
         import startup

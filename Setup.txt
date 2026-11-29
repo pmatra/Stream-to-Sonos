@@ -9,8 +9,10 @@ Stream to Sonos for 64-bit Windows
    needed. Open Sonos rooms and choose where to play. The app remembers your
    selection. Use Refresh Sonos rooms to rescan the network.
 4. Choose the Windows Audio source and click Cast to the selected room.
-   If the room is already grouped in Sonos, the whole group plays. To cast
-   to several rooms, group them in the Sonos app and select any member.
+   To cast to several rooms, group them in the Sonos app, then click
+   Refresh Sonos rooms in the tray. Under Sonos rooms, choose the Group
+   entry listing the member rooms. Selecting a member also casts to its
+   current group.
    If Windows Firewall prompts, allow access on your trusted private network.
 
 Set up VB-CABLE for Ableton Live or another Windows DAW

@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TITLE = "Stream to Sonos"
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 GITHUB_REPO = "pmatra/Stream-to-Sonos"
 SONOS_POLL_SECONDS = 2
 SONOS_GRACE_SECONDS = 10
@@ -91,18 +91,46 @@ class StreamHandler(BaseHTTPRequestHandler):
         pass
 
 
+def group_destination(group):
+    members = sorted(
+        (member for member in group.members if member.is_visible),
+        key=lambda member: (member.player_name.casefold(), member.uid),
+    )
+    if len(members) < 2:
+        return None
+    key = "group:" + "+".join(sorted(member.uid for member in members))
+    name = "Group: " + " + ".join(member.player_name for member in members)
+    return key, name, group.coordinator.ip_address
+
+
 def discover_rooms():
     import soco
 
-    return sorted(
-        ((player.uid, player.player_name, player.ip_address)
-         for player in soco.discover(timeout=4) or () if player.is_visible),
-        key=lambda room: (room[1].casefold(), room[2]),
-    )
+    players = soco.discover(timeout=4) or ()
+    if not players:
+        return []
+    seed = next(iter(players))
+    seed.zone_group_state.clear_cache()
+    groups = seed.all_groups
+    if groups:
+        players = {member for group in groups for member in group.members}
+    destinations = [(player.uid, player.player_name, player.ip_address)
+                    for player in players if player.is_visible]
+    for group in groups:
+        destination = group_destination(group)
+        if destination:
+            destinations.append(destination)
+    return sorted(destinations, key=lambda room: (room[1].casefold(), room[2]))
 
 
 def find_player(room_uid, room_name, address):
     import soco
+
+    if room_uid and room_uid.startswith("group:"):
+        for uid, name, coordinator_ip in discover_rooms():
+            if uid == room_uid:
+                return soco.SoCo(coordinator_ip), name.removeprefix("Group: ")
+        raise RuntimeError("This Sonos group has changed. Refresh the room list and select its current entry.")
 
     player = soco.SoCo(str(ipaddress.IPv4Address(address)))
     try:
