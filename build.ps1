@@ -24,11 +24,12 @@ try {
     Invoke-BuildStep $pythonCommand @('-m','PyInstaller','--noconfirm','--onefile','--windowed',
         '--name','Stream to Sonos','--icon',(Join-Path $PSScriptRoot 'Stream to Sonos.ico'),
         '--version-file',(Join-Path $payload 'version-info.txt'),'--distpath',$payload,
-        '--workpath',$build,'--specpath',$build,'--hidden-import','pystray._win32','stream_to_sonos.py')
+        '--workpath',$build,'--specpath',$build,'--hidden-import','pystray._win32',
+        '--exclude-module','cryptography','--exclude-module','setuptools','stream_to_sonos.py')
     Invoke-BuildStep $installerCompiler @('--quiet-progress', "--define=AppVersion=$version",
         "--define=Artifacts=$payload", "--output-dir=$output", (Join-Path $PSScriptRoot 'installer.iss'))
     Compress-Archive -LiteralPath (Join-Path $payload 'Stream to Sonos.exe'),
-        (Join-Path $PSScriptRoot 'Setup.txt'),(Join-Path $payload 'Notices') `
+        (Join-Path $PSScriptRoot 'Setup.txt'),(Join-Path $PSScriptRoot 'LICENSE'),(Join-Path $payload 'Notices') `
         -DestinationPath (Join-Path $output "Stream-to-Sonos-Portable-$version-x64.zip") -Force
     Copy-Item -LiteralPath (Join-Path $payload 'Stream to Sonos.exe') -Destination $output -Force
 }

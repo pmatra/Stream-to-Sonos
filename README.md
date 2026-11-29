@@ -23,10 +23,17 @@ Use 64-bit Python 3.12 and Inno Setup 7 (with ISCC on PATH).
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller==6.22.3
+.\.venv\Scripts\python.exe -m pip install -r requirements-release.txt
 .\build.ps1 -Python .\.venv\Scripts\python.exe
 ```
 
 The installer and portable archive are written to the build output directory.
 Run `python stream_to_sonos.py` to launch directly from source after installing
 the runtime requirements.
+
+## Licensing
+
+The original application source is [MIT licensed](LICENSE). The
+[third-party notices](THIRD_PARTY_NOTICES.md) describe the terms and source
+availability for libraries shipped with the Windows packages.
+See the [application assessment](ASSESSMENT.md) for the review findings.

@@ -24,6 +24,7 @@ WizardStyle=modern
 
 [Files]
 Source: "{#Artifacts}\Stream to Sonos.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Setup.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Artifacts}\Notices\*"; DestDir: "{app}\Notices"; Flags: ignoreversion recursesubdirs
 

@@ -26,3 +26,6 @@ ungroup it in the Sonos app to cast to that room alone.
 Check for updates in the tray menu visits GitHub and opens the newer release
 when you choose to download it. Settings and logs are under
 %LOCALAPPDATA%\StreamToSonos.
+
+License and attribution files are included in LICENSE and Notices. The
+release page also provides the third-party source archive.

@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TITLE = "Stream to Sonos"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 GITHUB_REPO = "pmatra/Stream-to-Sonos"
 DATA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "StreamToSonos"
 

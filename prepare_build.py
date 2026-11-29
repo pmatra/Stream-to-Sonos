@@ -9,6 +9,9 @@ from stream_to_sonos import VERSION
 output = Path(sys.argv[1])
 notices = output / "Notices"
 notices.mkdir(parents=True, exist_ok=True)
+project = Path(__file__).resolve().parent
+shutil.copytree(project / "third-party", notices, dirs_exist_ok=True)
+shutil.copyfile(project / "THIRD_PARTY_NOTICES.md", notices / "THIRD_PARTY_NOTICES.md")
 version = tuple(map(int, VERSION.split("."))) + (0,)
 (output / "version-info.txt").write_text(f"""
 VSVersionInfo(
@@ -36,21 +39,26 @@ for name in packages:
     manifest.append(f"{dist.metadata['Name']} {dist.version}")
     for link in dist.metadata.get_all("Project-URL") or []:
         manifest.append(f"  {link}")
+    copies = 0
     for entry in dist.files or ():
-        if not re.match(r"(?i)^(licen[sc]es?|copying|notice|authors)(\\.|$)", entry.name):
+        if not re.match(r"(?i)^(licen[sc]es?|copying|notice|authors)([._-]|$)", entry.name):
             continue
         path = dist.locate_file(entry)
         if path.is_file():
             shutil.copyfile(path, notices / f"{name}-{entry.name}")
+            copies += 1
+    if not copies:
+        raise RuntimeError(f"No license files found for {name} {dist.version}.")
     manifest.append("")
 manifest += [
-    "Python runtime: https://www.python.org/downloads/",
+    f"Python runtime {sys.version.split()[0]}: https://www.python.org/downloads/",
     "pystray source and license: https://github.com/moses-palmer/pystray/tree/v0.19.5",
     "LAME source: https://lame.sourceforge.io/",
     "Inno Setup installer engine: https://jrsoftware.org/inno-license.txt",
     "Run this application from the repository source to use compatible replacement Python libraries.",
 ]
 python_license = Path(sys.base_prefix) / "LICENSE.txt"
-if python_license.is_file():
-    shutil.copyfile(python_license, notices / "python-LICENSE.txt")
+if not python_license.is_file():
+    raise FileNotFoundError(f"Python runtime license not found: {python_license}")
+shutil.copyfile(python_license, notices / "python-LICENSE.txt")
 (notices / "Third-party.txt").write_text("\n".join(manifest) + "\n", encoding="utf-8")
