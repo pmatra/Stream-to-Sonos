@@ -10,11 +10,31 @@ Stream to Sonos for 64-bit Windows
    to several rooms, group them in the Sonos app and select any member.
    If Windows Firewall prompts, allow access on your trusted private network.
 
-For Ableton-only playback, route Live to a dedicated output. In Ableton Live,
-open Settings > Audio, select MME/DirectX, and set Audio Output Device to
-CABLE Input (VB-Audio Virtual Cable), if installed. In the tray, select the
-matching Playback entry. If you use ASIO, choose an interface or virtual cable
-loopback that is available as a Windows recording input.
+Set up VB-CABLE for Ableton Live or another Windows DAW
+
+1. Download the Windows driver ZIP from https://vb-audio.com/Cable/
+2. Extract the entire ZIP. Right-click VBCABLE_Setup_x64.exe and choose
+   Run as administrator. Finish installation and restart Windows.
+3. In Windows Settings > System > Sound, look for CABLE Input under Output
+   and CABLE Output under Input. Keep your usual Windows default output if
+   you want to send only audio from your DAW.
+4. In Ableton Live, go to Settings > Audio (Preferences > Audio in some
+   versions). Select MME/DirectX and set Audio Output Device to CABLE Input
+   (VB-Audio Virtual Cable). Route the Main/Master track to Ext. Out 1/2.
+   In another DAW, use a Windows driver that lists CABLE Input, such as
+   WASAPI Shared, DirectSound, or MME. Select CABLE Input as the output
+   device and send the master bus to its first stereo pair.
+5. Play the project. In Stream to Sonos, choose Audio source > Playback:
+   CABLE Input (VB-Audio Virtual Cable). The corresponding Input: CABLE
+   Output also works. Choose one endpoint. Select a room and click Cast.
+
+If you keep ASIO, select a Windows recording input exposed by your audio
+interface or routing tool as a loopback. Restart Stream to Sonos if the cable
+is missing from its menu. For silence, check the CABLE Output input meter
+under Windows Sound settings while the DAW plays.
+
+VB-Audio manual
+https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf
 
 A shared playback device sends all audio routed to it. Sonos buffering adds
 a delay. For local monitoring, use an endpoint you can also hear locally.

@@ -17,7 +17,29 @@ room in that group. Manage group membership in the Sonos app. The tray
 ends the cast if Sonos stops or the stream loses its connection. **Check for updates** opens the release
 page when a newer version is available.
 
-[Setup and troubleshooting](Setup.txt), including Ableton Live routing.
+## Set up Ableton Live or another Windows DAW
+
+### Install VB-CABLE
+
+1. Download the Windows driver ZIP from the [official VB-Audio VB-CABLE page](https://vb-audio.com/Cable/).
+2. Extract the entire ZIP. On 64-bit Windows, right-click `VBCABLE_Setup_x64.exe` and choose **Run as administrator**. Finish the installation and restart Windows. [VB-Audio installation manual](https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf)
+3. Open **Windows Settings → System → Sound**. Confirm that **CABLE Input** is listed under output devices and **CABLE Output** under input devices. Keep your speakers or headphones as the Windows default if you only want the DAW sent to Sonos.
+
+### Route the DAW
+
+- **Ableton Live** — Open **Settings → Audio** (called **Preferences → Audio** in some versions). Choose **MME/DirectX** as the driver type and **CABLE Input (VB-Audio Virtual Cable)** as the audio output device. Route the Main/Master track to **Ext. Out 1/2** and start playback. [Ableton audio setup](https://help.ableton.com/hc/en-us/articles/209071469-Optimizing-Windows-for-Audio)
+- **Other DAWs** — Open the DAW's audio device settings. Select a Windows playback driver that exposes **CABLE Input**, such as **WASAPI Shared**, **DirectSound**, or **MME**, depending on the DAW. Set **CABLE Input** as the output device and route the master bus to its first stereo pair.
+- **Keeping ASIO** — If you need your interface's ASIO driver for recording or monitoring, use an interface or routing tool that exposes a loopback as a Windows recording input. Select that input in Stream to Sonos.
+
+### Start casting
+
+1. Put the PC and Sonos on the same local network. Open Stream to Sonos and right-click its waveform icon by the clock.
+2. In **Audio source**, choose **Playback: CABLE Input (VB-Audio Virtual Cable)**. The corresponding **Input: CABLE Output (VB-Audio Virtual Cable)** also works. Choose one endpoint.
+3. Select a room under **Sonos rooms**, then click **Cast to [room]**. If Windows Firewall prompts, allow access on your trusted private network. Sonos buffering adds a delay, so monitor locally when timing matters.
+
+If the cable is missing from the tray, restart Stream to Sonos after installing the driver. If Sonos is silent, check the **CABLE Output** input meter in Windows Sound settings while the DAW is playing. A moving meter confirms that the DAW is feeding the cable.
+
+[Full setup and troubleshooting guide](Setup.txt)
 
 ## Build on Windows
 
